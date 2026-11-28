@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>PoE 2 Twitch Armory</title>
+  <link rel="stylesheet" href="css/popup.css">
+  <style>
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      background: #1b1814;
+      border: 1px solid #4e3f2b;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #f3e6cc;
+      cursor: pointer;
+    }
+    .toggle-row input {
+      accent-color: #c8a265;
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+    .stream-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .stream-meta {
+      font-size: 11px;
+      color: #a89b86;
+      margin-top: 2px;
+    }
+    .mini-refresh {
+      padding: 4px 8px;
+      font-size: 11px;
+      background: #28221b;
+      border: 1px solid #6b5638;
+      border-radius: 4px;
+      color: #dfbe82;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .mini-refresh:hover {
+      background: #382f25;
+      border-color: #c8a265;
+    }
+    .stream-link {
+      color: #f3e6cc;
+      text-decoration: none;
+      font-weight: 700;
+    }
+    .stream-link:hover {
+      color: #dfb974;
+      text-decoration: underline;
+    }
+    .char-link {
+      color: #dfb974;
+      text-decoration: none;
+    }
+    .char-link:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h2>PoE 2 Twitch Armory</h2>
+
+    <label class="toggle-row">
+      <span>Show overlay on Twitch</span>
+      <input type="checkbox" id="overlay-enabled" checked>
+    </label>
+
+    <div id="active-channel" class="box">Open a stream on Twitch.tv</div>
+
+    <div class="section">
+      <h3 id="saved-title">Saved streamers</h3>
+      <ul id="bindings-list" class="list"></ul>
+    </div>
+
+    <div class="actions">
+      <button id="clear-cache" type="button">Clear build cache</button>
+    </div>
+    <div id="msg" class="msg"></div>
+  </div>
+  <script src="js/i18n.js"></script>
+  <script src="js/ninja-api.js"></script>
+  <script src="js/parser.js"></script>
+  <script src="js/popup.js"></script>
+</body>
+</html>
