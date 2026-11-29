@@ -237,6 +237,14 @@
     return Api.FALLBACK_BUILD_HASH;
   }
 
+  // Convert league display name (e.g. "Forbidden Rites") to kebab-case overview slug ("forbidden-rites")
+  function toOverviewSlug(leagueName, fallbackUrl) {
+    const raw = String(leagueName || fallbackUrl || '').trim().toLowerCase();
+    return raw
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+  }
+
   async function getIndexState(force = false) {
     const box = await storageGet([Api.KEYS.INDEX]);
     const cached = box[Api.KEYS.INDEX];
@@ -257,15 +265,16 @@
       { version: hash, snapshotName: 'streamers', url: 'streamers', name: 'Streamers', type: 'exp' }
     ];
 
-    const rawLeagues = Array.isArray(leaguesRes?.leagueBuilds) ? leaguesRes.leagueBuilds.slice(0, 6) : [];
+    const rawLeagues = Array.isArray(leaguesRes?.leagueBuilds) ? leaguesRes.leagueBuilds : [];
     for (const item of rawLeagues) {
-      const slug = String(item.leagueUrl || '').trim();
-      if (slug && slug !== 'streamers') {
+      const urlSlug = String(item.leagueUrl || '').trim();
+      const overviewSlug = toOverviewSlug(item.leagueName, urlSlug);
+      if (overviewSlug && overviewSlug !== 'streamers') {
         snapshots.push({
           version: hash,
-          snapshotName: slug,
-          url: slug,
-          name: item.leagueName || slug,
+          snapshotName: overviewSlug,
+          url: urlSlug || overviewSlug,
+          name: item.leagueName || overviewSlug,
           type: 'exp'
         });
       }
@@ -402,15 +411,33 @@
                     leagueLabel: league
                   });
                 }
-                if (items.length) return items;
+                if (items.length) return { items, empty: false };
               }
 
               const links = Array.from(document.querySelectorAll('a[href*="/poe2/builds/"][href*="/character/"]'));
-              return links.map((l) => ({ href: l.getAttribute('href'), seen: '', level: '', leagueLabel: '' }));
+              if (links.length) {
+                return {
+                  items: links.map((l) => ({ href: l.getAttribute('href'), seen: '', level: '', leagueLabel: '' })),
+                  empty: false
+                };
+              }
+
+              // Exit early once poe.ninja finishes rendering an empty result
+              const bodyText = document.body?.innerText || '';
+              if (/Found\s+0\s+characters/i.test(bodyText)) {
+                return { items: [], empty: true };
+              }
+
+              return { items: [], empty: false };
             }
           });
 
-          const rawItems = results?.[0]?.result;
+          const resObj = results?.[0]?.result;
+          if (resObj?.empty) {
+            return [];
+          }
+
+          const rawItems = resObj?.items;
           if (Array.isArray(rawItems) && rawItems.length) {
             const seenKeys = new Set();
             const parsedList = [];
