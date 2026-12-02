@@ -13,11 +13,11 @@ Stop opening extra tabs to search for a streamer's build on `poe.ninja`. **PoE 2
 
 ## Screenshots
 
-| Overlay | Item Tooltip |
+| Overlay & Item Tooltip | Stream Overlay |
 | --- | --- |
-| ![Overlay](docs/overlay-normal.png) | ![Item Tooltip](docs/overlay-amulet.png) |
-| Build Overview | Gem Tooltip |
-| ![Build Overview](docs/info.png) | ![Gem Tooltip](docs/gem.png) |
+| ![Overlay & Item Tooltip](docs/1.png) | ![Stream Overlay](docs/2.png) |
+| **Item Tooltip** | **Character Panel** |
+| ![Item Tooltip](docs/3.png) | ![Character Panel](docs/4.png) |
 
 ## Installation
 
