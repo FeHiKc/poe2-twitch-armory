@@ -197,13 +197,9 @@
 
     const hasImplicitBlock = Boolean(grantedHtml || topModsHtml);
 
-    // 5. Socketed runes / jewels / bonded mods block
+    // 5. Socketed runes / jewels block
     const runeModsHtml = Array.isArray(item.runeMods) && item.runeMods.length
       ? `<ul class="p2a-mods p2a-mods--rune">${item.runeMods.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>`
-      : '';
-
-    const bondedRuneHtml = Array.isArray(item.bondedRuneMods) && item.bondedRuneMods.length
-      ? `<ul class="p2a-mods p2a-mods--bonded-rune">${item.bondedRuneMods.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>`
       : '';
 
     const socketedRunesHtml = Array.isArray(item.socketedRunes) && item.socketedRunes.length
@@ -240,7 +236,7 @@
           .join('')
       : '';
 
-    const hasSocketsBlock = Boolean(runeModsHtml || bondedRuneHtml || socketedRunesHtml || socketedJewelsHtml);
+    const hasSocketsBlock = Boolean(runeModsHtml || socketedRunesHtml || socketedJewelsHtml);
 
    
     const bottomModsHtml = bottomSections
@@ -285,7 +281,6 @@
     return `
       <div class="p2a-tip p2a-rar-${esc(item.rarity)}">
         <div class="p2a-tip-head">
-          ${item.iconUrl ? `<img class="p2a-tip-icon" src="${esc(item.iconUrl)}" alt="">` : ''}
           <div>
             <div class="p2a-tip-name p2a-rar-${esc(item.rarity)}">${esc(title)}</div>
             ${subBase ? `<div class="p2a-tip-base">${esc(subBase)}</div>` : ''}
@@ -297,7 +292,7 @@
         ${hasHeaderMeta && hasImplicitBlock ? '<div class="p2a-tip-divider"></div>' : ''}
         ${grantedHtml}
         ${topModsHtml}
-        ${hasSocketsBlock ? `<div class="p2a-tip-socket-box">${socketedRunesHtml}${runeModsHtml}${bondedRuneHtml}${socketedJewelsHtml}</div>` : ''}
+        ${hasSocketsBlock ? `<div class="p2a-tip-socket-box">${socketedRunesHtml}${runeModsHtml}${socketedJewelsHtml}</div>` : ''}
         ${(hasHeaderMeta || hasImplicitBlock || hasSocketsBlock) && hasBottomBlock ? '<div class="p2a-tip-divider"></div>' : ''}
         ${bottomModsHtml}
         ${anointHtml}
@@ -455,8 +450,8 @@
       }
       const top = Math.min(window.innerHeight - ttRect.height - 12, Math.max(12, rect.top));
 
-      tooltip.style.left = `${Math.round(left + window.scrollX)}px`;
-      tooltip.style.top = `${Math.round(top + window.scrollY)}px`;
+      tooltip.style.left = `${Math.round(left)}px`;
+      tooltip.style.top = `${Math.round(top)}px`;
     }
 
     function hideTooltip() {

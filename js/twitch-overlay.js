@@ -167,7 +167,7 @@
 
     const rect = findStreamAnchorRect();
     const left = Math.max(0, rect.left);
-    const top = Math.max(0, rect.top);
+    const top = rect.top;
     const height = Math.max(260, rect.height - controlsReserve);
 
     state.root.style.left = `${Math.round(left)}px`;

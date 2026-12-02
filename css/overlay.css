@@ -1,6 +1,6 @@
 #p2a-twitch-root {
   position: absolute;
-  z-index: 9999;
+  z-index: 90;
   display: flex;
   align-items: stretch;
   pointer-events: none;
@@ -198,6 +198,15 @@
   background: #2e2519;
   border-color: #b89458;
   color: #f4e4c3;
+}
+
+.p2a-set-btn:disabled {
+  background: #13110f;
+  border-color: #282118;
+  border-style: dashed;
+  color: #544a3c;
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 .p2a-doll {
@@ -439,9 +448,10 @@
 }
 
 .p2a-tooltip {
-  position: absolute;
+  position: fixed;
   z-index: 10010;
-  width: 295px;
+  width: 380px;
+  max-width: calc(100vw - 24px);
   pointer-events: none;
 }
 
@@ -449,39 +459,47 @@
   background: rgba(12, 11, 10, 0.98);
   border: 1.5px solid #6b5638;
   border-radius: 7px;
-  padding: 10px 12px;
+  padding: 8px 14px 10px;
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.92);
   font-size: 12px;
-  line-height: 1.4;
+  line-height: 1.35;
+  text-align: center;
 }
 
 .p2a-tip-head {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 9px;
+  justify-content: center;
+  gap: 2px;
+  text-align: center;
 }
 
 .p2a-tip-icon {
-  width: 36px;
-  height: 36px;
+  width: 32px;
+  height: 32px;
   object-fit: contain;
 }
 
 .p2a-tip-name {
   font-size: 14px;
   font-weight: 700;
+  line-height: 1.2;
 }
 
 .p2a-tip-base {
-  font-size: 12px;
+  font-size: 11.5px;
+  line-height: 1.25;
   color: #a89b86;
 }
 
 .p2a-tip-props,
 .p2a-tip-reqs {
-  margin-top: 5px;
+  margin-top: 3px;
   font-size: 11.5px;
+  line-height: 1.26;
   color: #b5a894;
+  text-align: center;
 }
 
 .p2a-tip-granted {
@@ -491,6 +509,7 @@
 .p2a-granted-line {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 5px;
   color: #8888ff;
 }
@@ -502,9 +521,10 @@
 }
 
 .p2a-tip-corrupted {
-  margin-top: 4px;
+  margin-top: 5px;
   color: #d94141;
   font-weight: 700;
+  text-align: center;
 }
 
 .p2a-tip-divider {
@@ -517,7 +537,21 @@
   list-style: none;
   margin: 0;
   padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  line-height: 1.32;
   color: #8888ff;
+  text-align: center;
+}
+
+.p2a-mods li {
+  width: 100%;
+}
+
+.p2a-mods .p2a-num {
+  color: #c2c6ff;
 }
 
 .p2a-mods--rune {
@@ -663,6 +697,7 @@
 .p2a-tip-rune-head {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 5px;
   font-size: 11.5px;
   font-weight: 600;
@@ -677,19 +712,25 @@
 }
 
 .p2a-tip-rune-mods {
-  padding-left: 20px;
   margin-top: 2px;
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  align-items: center;
+  gap: 2px;
   font-size: 11px;
-  line-height: 1.35;
+  line-height: 1.32;
   color: #9bb8d3;
+  text-align: center;
+}
+
+.p2a-tip-rune-mods .p2a-num {
+  color: #d6eaff;
 }
 
 .p2a-num {
   color: #8888ff;
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
 .p2a-tip-socket-box {
@@ -719,6 +760,7 @@
 .p2a-tip-anoint-title {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 5px;
   font-size: 11.5px;
   font-weight: 600;

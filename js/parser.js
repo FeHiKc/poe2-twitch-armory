@@ -237,6 +237,44 @@
     };
   }
 
+  function getSocketedEffectBonus(sections) {
+    let totalBonus = 0;
+    for (const sec of sections) {
+      for (const line of sec.lines || []) {
+        const m = String(line).match(
+          /([+-]?\d+(?:\.\d+)?)%\s+increased\s+effect\s+of\s+socketed\s+(?:augment\s+items|runes|soul\s+cores|items)/i
+        );
+        if (m) {
+          totalBonus += Number(m[1]) || 0;
+        }
+      }
+    }
+    return totalBonus;
+  }
+
+  function applySocketedEffectToLines(lines, bonusPct) {
+    if (!bonusPct || !Array.isArray(lines) || !lines.length) return lines;
+    const mult = 1 + bonusPct / 100;
+
+    return lines.map((line) => {
+      let changed = false;
+      const scaled = String(line).replace(/([+-]?\d+(?:\.\d+)?)/g, (rawNum) => {
+        const num = Number(rawNum);
+        if (!Number.isFinite(num) || num === 0) return rawNum;
+        changed = true;
+        const val = Number((num * mult).toFixed(2));
+        const sign = rawNum.startsWith('+') && val > 0 ? '+' : '';
+        return `${sign}${val}`;
+      });
+
+      if (!changed) return line;
+      const baseNums = String(line).match(/[+-]?\d+(?:\.\d+)?%?/g) || [];
+      const baseLabel = baseNums.length === 1 ? baseNums[0] : 'base';
+      const signPct = bonusPct > 0 ? `+${bonusPct}%` : `${bonusPct}%`;
+      return `${scaled} (${baseLabel} ${signPct} effect)`;
+    });
+  }
+
   function normalizeItem(itemData, fallbackSlot, anointMap = {}) {
     if (!itemData) return null;
     const slot = itemData.inventoryId || fallbackSlot || '';
@@ -244,6 +282,13 @@
     const baseTypeClean = stripMarkup(itemData.typeLine || itemData.baseType || '').trim();
     const isFlaskOrCharm = slot === 'Flask' || /\b(flask|charm)\b/i.test(baseTypeClean);
     const allowedRunePrefixes = getAllowedRunePrefixes(slot, baseTypeClean, itemData.properties);
+
+    const sections = [];
+    for (const [key, type] of MOD_SECTIONS) {
+      const lines = cleanModLines(itemData[key]);
+      if (lines.length) sections.push({ type, lines });
+    }
+    const socketedEffectPct = getSocketedEffectBonus(sections);
 
     const rawSocketed = Array.isArray(itemData.socketedItems) ? itemData.socketedItems : [];
     const socketedCount = rawSocketed.filter((s) => {
@@ -288,7 +333,8 @@
         ...(s?.explicitMods || [])
       ].filter((entry) => typeof entry === 'string' && !/^socket-bound$/i.test(stripMarkup(entry).trim()));
 
-      const rMods = filterRuneEntriesForItem(rawREntries, allowedRunePrefixes);
+      const rawMods = filterRuneEntriesForItem(rawREntries, allowedRunePrefixes);
+      const rMods = applySocketedEffectToLines(rawMods, socketedEffectPct);
       const key = `${rName}|${rMods.join('|')}`;
       if (!runeMap.has(key)) {
         runeMap.set(key, { name: rName, iconUrl: resolveIconUrl(s?.icon), mods: rMods, count: 0 });
@@ -307,19 +353,14 @@
       if (/^bonded:/i.test(lines[0])) {
         bondedRuneMods.push(...lines);
       } else if (!socketedRunes.length) {
-        runeMods.push(...filterRuneEntriesForItem([entry], allowedRunePrefixes));
+        const filtered = filterRuneEntriesForItem([entry], allowedRunePrefixes);
+        runeMods.push(...applySocketedEffectToLines(filtered, socketedEffectPct));
       }
     }
 
     const grantedSkills = Array.isArray(itemData.grantedSkills)
       ? itemData.grantedSkills.map(extractGrantedSkill).filter(Boolean)
       : [];
-
-    const sections = [];
-    for (const [key, type] of MOD_SECTIONS) {
-      const lines = cleanModLines(itemData[key]);
-      if (lines.length) sections.push({ type, lines });
-    }
 
     const properties = Array.isArray(itemData.properties)
       ? itemData.properties.map(formatProperty).filter(Boolean)
