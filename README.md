@@ -15,9 +15,9 @@ Stop opening extra tabs to search for a streamer's build on `poe.ninja`. **PoE 2
 
 | Overlay & Item Tooltip | Stream Overlay |
 | --- | --- |
-| ![Overlay & Item Tooltip](docs/1.png) | ![Stream Overlay](docs/2.png) |
+| ![Overlay & Item Tooltip](docs/1_v2.png) | ![Stream Overlay](docs/2_v2.png) |
 | **Item Tooltip** | **Character Panel** |
-| ![Item Tooltip](docs/3.png) | ![Character Panel](docs/4.png) |
+| ![Item Tooltip](docs/3_v2.png) | ![Character Panel](docs/4_v2.png) |
 
 ## Installation
 
