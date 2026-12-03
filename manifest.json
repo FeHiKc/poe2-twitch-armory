@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "PoE 2 Armory for Twitch",
-  "version": "1.6",
+  "version": "1.6.5",
   "description": "Stop spamming !build in chat! Inspect any streamer's Path of Exile 2 gear, skill gems, jewels & PoB right inside the Twitch player.",
   "icons": {
     "16": "icons/icon16.png",

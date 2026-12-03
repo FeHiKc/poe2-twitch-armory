@@ -251,9 +251,12 @@
   object-fit: contain;
 }
 
-.p2a-rar-unique { border-color: #af6025 !important; }
-.p2a-rar-rare { border-color: #b5a349 !important; }
-.p2a-rar-magic { border-color: #5b78c7 !important; }
+.p2a-slot.p2a-rar-unique,
+.p2a-mini.p2a-rar-unique { border-color: #af6025 !important; }
+.p2a-slot.p2a-rar-rare,
+.p2a-mini.p2a-rar-rare { border-color: #b5a349 !important; }
+.p2a-slot.p2a-rar-magic,
+.p2a-mini.p2a-rar-magic { border-color: #5b78c7 !important; }
 .p2a-tip-name.p2a-rar-unique,
 .p2a-tip-jewel-name.p2a-rar-unique { color: #ff8c3b; }
 .p2a-tip-name.p2a-rar-rare,
@@ -264,6 +267,7 @@
 .p2a-tip-jewel-name.p2a-rar-normal { color: #e2dcd0; }
 .p2a-tip-name.p2a-rar-gem { color: #26b8a6; }
 
+/* Точки сокетов в стиле PoE 2 */
 .p2a-dots {
   position: absolute;
   bottom: 4px;
@@ -276,8 +280,8 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #59c9f0;
-  box-shadow: 0 0 4px #59c9f0;
+  background: #66d4f8;
+  box-shadow: 0 0 3px rgba(89, 201, 240, 0.75);
 }
 
 .p2a-rows {
@@ -447,32 +451,71 @@
   border-color: #c8a265;
 }
 
+
 .p2a-tooltip {
   position: fixed;
   z-index: 10010;
-  width: 380px;
-  max-width: calc(100vw - 24px);
+  width: max-content;
+  min-width: 190px;
+  max-width: min(380px, calc(100vw - 24px));
   pointer-events: none;
 }
 
+.p2a-tip.p2a-tip--gem {
+  padding-bottom: 0;
+}
+
+.p2a-tip.p2a-tip--gem .p2a-tip-head {
+  margin-bottom: 0;
+  padding: 9px 18px;
+  border-bottom: none;
+  border-top-color: #59472e;
+  background: linear-gradient(180deg, rgba(42, 36, 28, 0.45) 0%, rgba(14, 13, 12, 0.2) 100%);
+}
+
 .p2a-tip {
-  background: rgba(12, 11, 10, 0.98);
-  border: 1.5px solid #6b5638;
-  border-radius: 7px;
-  padding: 8px 14px 10px;
-  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.92);
+  background: rgba(10, 10, 12, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+  border-top: none !important;
+  border-radius: 6px;
+  overflow: hidden;
+  padding: 0 14px 11px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.95);
   font-size: 12px;
   line-height: 1.35;
   text-align: center;
 }
 
 .p2a-tip-head {
+  margin: 0 -14px 7px;
+  padding: 8px 14px 7px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 2px;
   text-align: center;
+  background: linear-gradient(180deg, rgba(95, 86, 72, 0.34) 0%, rgba(22, 20, 18, 0.25) 100%);
+  border-top: 2px solid #7d7364;
+  border-bottom: 1px solid rgba(155, 142, 122, 0.35);
+}
+
+.p2a-tip.p2a-rar-rare .p2a-tip-head {
+  background: linear-gradient(180deg, rgba(168, 134, 46, 0.36) 0%, rgba(42, 33, 12, 0.22) 100%);
+  border-top-color: #d4af4a;
+  border-bottom-color: rgba(212, 175, 74, 0.42);
+}
+
+.p2a-tip.p2a-rar-unique .p2a-tip-head {
+  background: linear-gradient(180deg, rgba(175, 86, 28, 0.4) 0%, rgba(46, 22, 10, 0.24) 100%);
+  border-top-color: #e07628;
+  border-bottom-color: rgba(224, 118, 40, 0.45);
+}
+
+.p2a-tip.p2a-rar-magic .p2a-tip-head {
+  background: linear-gradient(180deg, rgba(64, 96, 185, 0.36) 0%, rgba(16, 24, 52, 0.22) 100%);
+  border-top-color: #6c8ef2;
+  border-bottom-color: rgba(108, 142, 242, 0.4);
 }
 
 .p2a-tip-icon {
@@ -485,12 +528,13 @@
   font-size: 14px;
   font-weight: 700;
   line-height: 1.2;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
 }
 
 .p2a-tip-base {
   font-size: 11.5px;
   line-height: 1.25;
-  color: #a89b86;
+  color: #b8aa94;
 }
 
 .p2a-tip-props,
@@ -529,7 +573,7 @@
 
 .p2a-tip-divider {
   height: 1px;
-  background: #3a3022;
+  background: linear-gradient(90deg, transparent 0%, rgba(155, 134, 98, 0.45) 50%, transparent 100%);
   margin: 7px 0;
 }
 
@@ -555,8 +599,8 @@
 }
 
 .p2a-mods--rune {
-  margin-top: 6px;
-  color: #b8daf5;
+  margin-top: 5px;
+  color: #9ed4ff;
 }
 
 .p2a-mods--bonded-rune {
@@ -568,7 +612,7 @@
 .p2a-tip-jewel {
   margin-top: 6px;
   padding-top: 5px;
-  border-top: 1px dashed #3a3022;
+  border-top: 1px dashed rgba(155, 134, 98, 0.3);
 }
 
 .p2a-tip-jewel-name {
@@ -685,23 +729,27 @@
   color: #e8dcc8;
 }
 
+
+.p2a-tip-socket-box {
+  margin-top: 4px;
+  padding-top: 2px;
+}
+
 .p2a-tip-runes {
-  margin-top: 6px;
-  padding-top: 5px;
-  border-top: 1px dashed #3a3022;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
 }
 
 .p2a-tip-rune-head {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
-  font-size: 11.5px;
+  gap: 6px;
   font-weight: 600;
-  color: #e6d5b8;
+  color: #e6ecf5;
+  padding: 1px 0;
+  background: none;
 }
 
 .p2a-tip-rune-head img {
@@ -709,6 +757,7 @@
   height: 15px;
   object-fit: contain;
   flex-shrink: 0;
+  filter: none;
 }
 
 .p2a-tip-rune-mods {
@@ -719,32 +768,18 @@
   gap: 2px;
   font-size: 11px;
   line-height: 1.32;
-  color: #9bb8d3;
+  color: #9bc4e2;
   text-align: center;
 }
 
 .p2a-tip-rune-mods .p2a-num {
-  color: #d6eaff;
+  color: #daf0ff;
 }
 
 .p2a-num {
   color: #8888ff;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-}
-
-.p2a-tip-socket-box {
-  margin-top: 6px;
-  padding: 5px 7px;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid #352b1d;
-  border-radius: 5px;
-}
-
-.p2a-tip-socket-box .p2a-tip-runes {
-  margin-top: 0;
-  padding-top: 0;
-  border-top: none;
 }
 
 .p2a-tip-granted + .p2a-mods--implicit {
@@ -754,7 +789,7 @@
 .p2a-tip-anoint {
   margin-top: 6px;
   padding-top: 5px;
-  border-top: 1px solid #3a3022;
+  border-top: 1px solid rgba(155, 134, 98, 0.35);
 }
 
 .p2a-tip-anoint-title {

@@ -135,7 +135,7 @@
       ].filter(Boolean).join(' • ');
 
       return `
-        <div class="p2a-tip">
+        <div class="p2a-tip p2a-tip--gem">
           <div class="p2a-tip-head">
             ${item.iconUrl ? `<img class="p2a-tip-icon" src="${esc(item.iconUrl)}" alt="">` : ''}
             <div>

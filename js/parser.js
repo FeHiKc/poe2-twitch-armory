@@ -43,7 +43,7 @@
       if (typeof entry !== 'string') continue;
       for (const part of entry.split('\n')) {
         const line = stripMarkup(part).trim();
-        if (line) out.push(line);
+        if (line && !/^[a-z\s]+:$/i.test(line)) out.push(line);
       }
     }
     return out;
@@ -195,6 +195,15 @@
     for (const block of blocks) {
       const lines = block.split('\n').map((l) => l.trim()).filter(Boolean);
       if (!lines.length) continue;
+
+      const headerOnlyMatch = lines[0].match(/^([a-z\s]+):$/i);
+      if (headerOnlyMatch) {
+        const prefix = headerOnlyMatch[1].trim().toLowerCase();
+        if (allowedPrefixes.includes(prefix)) {
+          matchedBlocks.push(lines.slice(1).join('\n'));
+        }
+        continue;
+      }
 
       const firstMatch = lines[0].match(RUNE_CATEGORY_PREFIX_RE);
       if (!firstMatch) {
