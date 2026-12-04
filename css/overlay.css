@@ -451,14 +451,18 @@
   border-color: #c8a265;
 }
 
-
 .p2a-tooltip {
   position: fixed;
-  z-index: 10010;
+  z-index: 2147483647;
   width: max-content;
-  min-width: 190px;
-  max-width: min(380px, calc(100vw - 24px));
+  max-width: min(360px, calc(100vw - 24px));
   pointer-events: none;
+  display: none;
+}
+
+.p2a-tip:not(.p2a-tip--action) {
+  width: 295px;
+  max-width: 100%;
 }
 
 .p2a-tip.p2a-tip--gem {
@@ -645,23 +649,59 @@
 }
 
 .p2a-bind-box {
-  justify-content: center;
+  justify-content: flex-start;
+  gap: 10px;
+}
+
+.p2a-bind-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #352b1d;
 }
 
 .p2a-bind-title {
   font-size: 14px;
   color: #f3e6cc;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.p2a-bind-desc {
-  font-size: 12px;
-  color: #b3a48d;
-  margin: 0;
-  line-height: 1.4;
+.p2a-bind-section {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.p2a-bind-section--grow {
+  flex: 1;
+  min-height: 0;
+}
+
+.p2a-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.p2a-section-label {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #b8a88e;
+}
+
+.p2a-url-row {
+  display: flex;
+  gap: 5px;
 }
 
 .p2a-input {
-  width: 100%;
+  flex: 1;
+  min-width: 0;
   box-sizing: border-box;
   padding: 7px 9px;
   background: #1b1814;
@@ -669,15 +709,15 @@
   border-radius: 5px;
   color: #f3e6cc;
   font-size: 12px;
+  outline: none;
+  transition: border-color 0.15s ease;
 }
 
-.p2a-bind-actions {
-  display: flex;
-  gap: 8px;
+.p2a-input:focus {
+  border-color: #c8a265;
 }
 
 .p2a-btn {
-  flex: 1;
   padding: 7px 10px;
   background: #231e17;
   border: 1px solid #59472e;
@@ -686,6 +726,12 @@
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.p2a-btn:hover {
+  background: #30281e;
+  border-color: #c8a265;
 }
 
 .p2a-btn--primary {
@@ -694,9 +740,131 @@
   color: #fff3db;
 }
 
+.p2a-btn--primary:hover {
+  background: #614a29;
+  border-color: #d6b172;
+}
+
+.p2a-btn--full {
+  width: 100%;
+}
+
+.p2a-btn--sm {
+  padding: 4px 8px;
+  font-size: 11px;
+}
+
+.p2a-btn--icon {
+  padding: 0 9px;
+  flex-shrink: 0;
+}
+
+.p2a-bind-divider {
+  height: 1px;
+  background: #352b1d;
+  margin: 2px 0;
+}
+
+.p2a-char-list {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-right: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: #59472e #141210;
+}
+
+.p2a-char-list::-webkit-scrollbar {
+  width: 5px;
+}
+
+.p2a-char-list::-webkit-scrollbar-track {
+  background: #141210;
+  border-radius: 4px;
+}
+
+.p2a-char-list::-webkit-scrollbar-thumb {
+  background: #59472e;
+  border-radius: 4px;
+}
+
+.p2a-char-item {
+  width: 100%;
+  text-align: left;
+  padding: 8px 10px;
+  background: #191613;
+  border: 1px solid #3c3123;
+  border-radius: 6px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  transition: background 0.14s ease, border-color 0.14s ease;
+}
+
+.p2a-char-item:hover {
+  background: #241f1a;
+  border-color: #8f7247;
+}
+
+.p2a-char-item.is-active {
+  background: #282117;
+  border-color: #c8a265;
+}
+
+.p2a-char-item-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.p2a-char-item-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: #f3e6cc;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.p2a-char-item-active {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #dfbe82;
+  background: rgba(184, 148, 88, 0.16);
+  border: 1px solid rgba(184, 148, 88, 0.45);
+  border-radius: 4px;
+  padding: 1px 6px;
+  flex-shrink: 0;
+}
+
+.p2a-char-item-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.p2a-chip--latest {
+  color: #f3d299;
+  border-color: #6b5431;
+}
+
+.p2a-char-empty {
+  padding: 14px 10px;
+  text-align: center;
+  font-size: 12px;
+  color: #8c7b62;
+  background: #171411;
+  border: 1px dashed #352b1d;
+  border-radius: 6px;
+}
+
 .p2a-error {
   color: #f06565;
-  font-size: 12px;
+  font-size: 11.5px;
 }
 
 .p2a-status {
@@ -728,7 +896,6 @@
   background: #171411;
   color: #e8dcc8;
 }
-
 
 .p2a-tip-socket-box {
   margin-top: 4px;
@@ -812,4 +979,31 @@
 
 .p2a-mods--anoint {
   color: #8888ff;
+}
+
+.p2a-tip--action {
+  padding: 7px 11px;
+  border-top: 1px solid #6b5638 !important;
+  border-color: #6b5638 !important;
+  color: #f3e6cc;
+  font-size: 11.5px;
+  font-weight: 500;
+  text-align: left;
+  white-space: nowrap;
+  max-width: 340px;
+  line-height: 1.35;
+}
+
+.p2a-tip-sub {
+  margin-top: 5px;
+  padding-top: 5px;
+  border-top: 1px solid rgba(196, 165, 114, 0.16);
+  color: #a89984;
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.p2a-tip-sub b {
+  color: #e2be7d;
+  font-weight: 600;
 }

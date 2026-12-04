@@ -1,5 +1,5 @@
 body {
-  width: 310px;
+  width: 315px;
   margin: 0;
   padding: 12px;
   background: #141210;
@@ -8,16 +8,66 @@ body {
   font-size: 12px;
 }
 
+.head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
 h2 {
-  margin: 0 0 8px;
+  margin: 0;
   font-size: 14px;
   color: #f3d299;
 }
 
-h3 {
+.ver-badge {
+  font-size: 10.5px;
+  color: #8c7d68;
+  background: #1c1814;
+  border: 1px solid #33291e;
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   margin: 10px 0 6px;
+}
+
+h3 {
+  margin: 0;
   font-size: 12px;
   color: #bba990;
+}
+
+.count-badge {
+  font-size: 11px;
+  color: #8c7d68;
+}
+
+.toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  margin-bottom: 10px;
+  background: #1b1814;
+  border: 1px solid #4e3f2b;
+  border-radius: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #f3e6cc;
+  cursor: pointer;
+}
+
+.toggle-row input {
+  accent-color: #c8a265;
+  width: 15px;
+  height: 15px;
+  cursor: pointer;
 }
 
 .box {
@@ -27,33 +77,141 @@ h3 {
   padding: 8px;
 }
 
+.stream-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.stream-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.stream-title {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.stream-meta {
+  font-size: 11px;
+  color: #a89b86;
+  margin-top: 2px;
+}
+
+.mini-refresh {
+  padding: 4px 8px;
+  font-size: 11px;
+  background: #28221b;
+  border: 1px solid #6b5638;
+  border-radius: 4px;
+  color: #dfbe82;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.mini-refresh:hover {
+  background: #382f25;
+  border-color: #c8a265;
+}
+
 .list {
   list-style: none;
   margin: 0;
-  padding: 0;
-  max-height: 180px;
+  padding: 0 3px 0 0;
+  max-height: 185px;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: #59472e #141210;
+}
+
+.list::-webkit-scrollbar {
+  width: 5px;
+}
+
+.list::-webkit-scrollbar-track {
+  background: #141210;
+  border-radius: 4px;
+}
+
+.list::-webkit-scrollbar-thumb {
+  background: #59472e;
+  border-radius: 4px;
+}
+
+.list::-webkit-scrollbar-thumb:hover {
+  background: #7d6442;
 }
 
 .list li {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 6px;
   background: #1b1713;
   border: 1px solid #32281d;
   padding: 5px 8px;
   border-radius: 4px;
 }
 
+.list li:hover {
+  border-color: #4b3c2b;
+  background: #201b16;
+}
+
+.item-links {
+  min-width: 0;
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pin-icon {
+  font-size: 10px;
+  margin-right: 3px;
+  opacity: 0.8;
+}
+
+.stream-link {
+  color: #f3e6cc;
+  text-decoration: none;
+  font-weight: 700;
+}
+
+.stream-link:hover {
+  color: #dfb974;
+  text-decoration: underline;
+}
+
+.char-link {
+  color: #dfb974;
+  text-decoration: none;
+}
+
+.char-link:hover {
+  text-decoration: underline;
+}
+
 .del-btn {
   background: transparent;
   border: none;
-  color: #e06c75;
+  color: #c9626b;
   cursor: pointer;
   font-weight: bold;
+  padding: 2px 4px;
+  flex-shrink: 0;
+  border-radius: 3px;
+}
+
+.del-btn:hover {
+  color: #ff858f;
+  background: rgba(224, 108, 117, 0.12);
 }
 
 .actions {
@@ -70,8 +228,14 @@ button#clear-cache {
   cursor: pointer;
 }
 
+button#clear-cache:hover {
+  background: #362a1f;
+  border-color: #8c6e49;
+}
+
 .msg {
   margin-top: 6px;
   color: #88d498;
   font-size: 11px;
+  min-height: 14px;
 }

@@ -11,6 +11,7 @@
   const CHARACTER_TTL_MS = 15 * 60 * 1000;  // 15 minutes for character cache
   const FAILED_TTL_MS = 2 * 60 * 1000;      // 2 minutes for 404 errors
   const MAX_CACHED_CHARS = 30;
+  const MAX_CACHED_OVERVIEWS = 40;
 
   const KEYS = {
     INDEX: 'p2a:build-index-state-v3',
@@ -85,13 +86,20 @@
     return now - entry.at < ttl;
   }
 
-  function getPruneKeys(allStorageItems, max = MAX_CACHED_CHARS) {
+  function pruneByPrefix(allStorageItems, prefix, max) {
     const entries = Object.keys(allStorageItems || {})
-      .filter((k) => k.startsWith(KEYS.CHAR_PREFIX))
+      .filter((k) => k.startsWith(prefix))
       .map((k) => ({ key: k, at: Number(allStorageItems[k]?.at) || 0 }))
       .sort((a, b) => a.at - b.at);
 
     return entries.slice(0, Math.max(0, entries.length - max)).map((x) => x.key);
+  }
+
+  function getPruneKeys(allStorageItems, max = MAX_CACHED_CHARS) {
+    return [
+      ...pruneByPrefix(allStorageItems, KEYS.CHAR_PREFIX, max),
+      ...pruneByPrefix(allStorageItems, KEYS.OVERVIEW_PREFIX, MAX_CACHED_OVERVIEWS)
+    ];
   }
 
   root.PoE2NinjaApi = {

@@ -2,9 +2,9 @@
   'use strict';
 
   const DICT = {
-    refreshBuild: 'Refresh build',
-    changeChar: 'Change character',
-    copyPob: 'Copy PoB',
+    refreshBuild: 'Refresh current character gear & skills',
+    changeChar: 'Switch character or paste custom link',
+    copyPob: 'Copy Path of Building import code',
     copied: 'Copied!',
     copyErr: 'Copy failed',
     openNinja: 'Open on poe.ninja ↗',
@@ -13,7 +13,12 @@
     pasteLink: 'Or paste a character link from <code>poe.ninja/poe2/...</code>:',
     loadBtn: 'Load',
     autoBtn: 'Auto-find',
+    autoBtnTip: 'Rescan poe.ninja for all streamer characters',
     backBtn: 'Back',
+    backBtnTip: 'Return to active character',
+    pasteBtnTip: 'Paste link from clipboard',
+    charActive: 'Active',
+    charLatest: '★ Latest',
     searchingNinja: 'Searching streamer on poe.ninja...',
     notFoundAuto: 'Not found automatically. Paste link manually.',
     loadingBuild: 'Loading build from poe.ninja...',

@@ -3,6 +3,8 @@
 
   const BINDINGS_KEY = window.PoE2NinjaApi.KEYS.BINDINGS;
   const ENABLED_KEY = 'p2a:overlay-enabled';
+  const OVERVIEW_PREFIX = 'p2a:overview:';
+  const ANOINT_CACHE_KEY = 'p2a:anoint-dict-v3';
   const RESERVED_PATHS = new Set([
     'settings', 'directory', 'downloads', 'videos', 'collections', 'subs',
     'friends', 'inventory', 'wallet', 'drops', 'p', 'u', 'moderator',
@@ -13,8 +15,10 @@
   const msgEl = document.getElementById('msg');
   const activeEl = document.getElementById('active-channel');
   const savedTitleEl = document.getElementById('saved-title');
+  const savedCountEl = document.getElementById('saved-count');
   const clearBtn = document.getElementById('clear-cache');
   const enabledInput = document.getElementById('overlay-enabled');
+  const verBadgeEl = document.getElementById('ext-version');
 
   function t(key) {
     return window.PoE2I18n ? window.PoE2I18n.t(key) : key;
@@ -50,9 +54,31 @@
     }
   }
 
+  function getCacheKeys(allStorage) {
+    return Object.keys(allStorage).filter(
+      (k) =>
+        k.startsWith(window.PoE2NinjaApi.KEYS.CHAR_PREFIX) ||
+        k.startsWith(OVERVIEW_PREFIX) ||
+        k === window.PoE2NinjaApi.KEYS.INDEX ||
+        k === ANOINT_CACHE_KEY
+    );
+  }
+
+  function updateCacheButtonLabel() {
+    chrome.storage.local.get(null, (all) => {
+      const count = getCacheKeys(all).length;
+      clearBtn.textContent = count > 0
+        ? `${t('popupClearCache')} (${count})`
+        : t('popupClearCache');
+    });
+  }
+
   function applyTexts() {
     savedTitleEl.textContent = t('popupSaved');
-    clearBtn.textContent = t('popupClearCache');
+    if (verBadgeEl && chrome.runtime?.getManifest) {
+      verBadgeEl.textContent = `v${chrome.runtime.getManifest().version}`;
+    }
+    updateCacheButtonLabel();
   }
 
   function initToggle() {
@@ -65,7 +91,7 @@
     });
   }
 
-function renderActiveStream() {
+  function renderActiveStream() {
     if (!chrome.tabs || !chrome.tabs.query) {
       activeEl.textContent = t('popupOpenTwitch');
       return;
@@ -106,9 +132,9 @@ function renderActiveStream() {
 
           activeEl.innerHTML = `
             <div class="stream-card">
-              <div>
-                <div><b>${esc(login)}</b> &rarr; ${esc(binding.name)}</div>
-                <div class="stream-meta">${formatAge(latestAt)}</div>
+              <div class="stream-info">
+                <div class="stream-title"><b>${esc(login)}</b> &rarr; <span style="color:#dfb974;">${esc(binding.name)}</span></div>
+                <div class="stream-meta">${formatAge(latestAt)}${binding.manual ? ' • Pinned' : ''}</div>
               </div>
               <button type="button" class="mini-refresh" id="refresh-current-btn">Refresh</button>
             </div>
@@ -124,6 +150,7 @@ function renderActiveStream() {
                 });
                 msgEl.textContent = `Refreshed ${binding.name}`;
                 renderActiveStream();
+                updateCacheButtonLabel();
               });
             });
           }
@@ -137,6 +164,9 @@ function renderActiveStream() {
       const map = res[BINDINGS_KEY] || {};
       const entries = Object.entries(map);
       listEl.innerHTML = '';
+      if (savedCountEl) {
+        savedCountEl.textContent = entries.length ? `(${entries.length})` : '';
+      }
 
       if (!entries.length) {
         listEl.innerHTML = `<li style="color:#7c6f5e;">${t('popupEmpty')}</li>`;
@@ -146,12 +176,13 @@ function renderActiveStream() {
       for (const [login, info] of entries) {
         const twitchUrl = `https://www.twitch.tv/${encodeURIComponent(login)}`;
         const ninjaUrl = info.sourceUrl || `https://poe.ninja/poe2/builds/streamers/character/${encodeURIComponent(info.account || '')}/${encodeURIComponent(info.name || '')}`;
+        const pinBadge = info.manual ? `<span class="pin-icon" title="Manually pinned">📌</span>` : '';
         const li = document.createElement('li');
         li.innerHTML = `
-          <span>
-            <a class="stream-link" href="${esc(twitchUrl)}" target="_blank" rel="noopener noreferrer">${esc(login)}</a>
+          <span class="item-links">
+            ${pinBadge}<a class="stream-link" href="${esc(twitchUrl)}" target="_blank" rel="noopener noreferrer">${esc(login)}</a>
             &rarr;
-            <a class="char-link" href="${esc(ninjaUrl)}" target="_blank" rel="noopener noreferrer">${esc(info.name)}</a>
+            <a class="char-link" href="${esc(ninjaUrl)}" target="_blank" rel="noopener noreferrer" title="${esc(info.name)}">${esc(info.name)}</a>
           </span>
           <button class="del-btn" data-login="${esc(login)}" title="${t('popupDelete')}">✕</button>
         `;
@@ -172,12 +203,11 @@ function renderActiveStream() {
 
   clearBtn.addEventListener('click', () => {
     chrome.storage.local.get(null, (all) => {
-      const toRemove = Object.keys(all).filter(
-        (k) => k.startsWith(window.PoE2NinjaApi.KEYS.CHAR_PREFIX) || k === window.PoE2NinjaApi.KEYS.INDEX
-      );
+      const toRemove = getCacheKeys(all);
       chrome.storage.local.remove(toRemove, () => {
         msgEl.textContent = `${t('popupCleared')} ${toRemove.length}`;
         renderActiveStream();
+        updateCacheButtonLabel();
       });
     });
   });

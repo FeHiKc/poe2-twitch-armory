@@ -14,6 +14,8 @@
     { id: 'Ring2', label: 'Ring', area: '4 / 3' }
   ];
 
+  const brokenIcons = new Set();
+
   function t(key) {
     return root.PoE2I18n ? root.PoE2I18n.t(key) : key;
   }
@@ -264,7 +266,7 @@
             (an) => `
               <div class="p2a-tip-anoint">
                 <div class="p2a-tip-anoint-title">
-                  ${an.iconUrl ? `<img src="${esc(an.iconUrl)}" alt="" onerror="this.remove()">` : ''}
+                  ${an.iconUrl && !brokenIcons.has(an.iconUrl) ? `<img src="${esc(an.iconUrl)}" alt="" data-icon-url="${esc(an.iconUrl)}">` : ''}
                   <span>${esc(an.name)}</span>
                 </div>
                 <ul class="p2a-mods p2a-mods--anoint">
@@ -349,7 +351,7 @@
 
     const fresherChar = options.fresherChar || null;
     const editTitle = fresherChar
-      ? `${t('changeChar')} • Newer available: ${fresherChar.name}${fresherChar.level ? ` (Lv ${fresherChar.level})` : ''}`
+      ? `${t('changeChar')}\nNewer available: ${fresherChar.name}${fresherChar.level ? ` (Lv ${fresherChar.level})` : ''}`
       : t('changeChar');
 
     container.innerHTML = `
@@ -365,8 +367,8 @@
             </div>
           </div>
           <div class="p2a-head-actions">
-            ${options.onRefresh ? `<button type="button" class="p2a-icon-btn" id="p2a-refresh-btn" title="${esc(t('refreshBuild'))}">↻</button>` : ''}
-            ${options.onEdit ? `<button type="button" class="p2a-icon-btn ${fresherChar ? 'has-update' : ''}" id="p2a-edit-btn" title="${esc(editTitle)}">✎${fresherChar ? '<span class="p2a-update-dot"></span>' : ''}</button>` : ''}
+            ${options.onRefresh ? `<button type="button" class="p2a-icon-btn" id="p2a-refresh-btn" data-tip="${esc(t('refreshBuild'))}">↻</button>` : ''}
+            ${options.onEdit ? `<button type="button" class="p2a-icon-btn ${fresherChar ? 'has-update' : ''}" id="p2a-edit-btn" data-tip="${esc(editTitle)}">✎${fresherChar ? '<span class="p2a-update-dot"></span>' : ''}</button>` : ''}
           </div>
         </div>
 
@@ -389,7 +391,7 @@
         </div>
 
         <div class="p2a-foot">
-          ${character.pobCode ? `<button type="button" class="p2a-pob-btn" id="p2a-pob-btn">${esc(t('copyPob'))}</button>` : '<span></span>'}
+          ${character.pobCode ? `<button type="button" class="p2a-pob-btn" id="p2a-pob-btn" data-tip="${esc(t('copyPob'))}">Copy PoB</button>` : '<span></span>'}
           <a href="${esc(character.sourceUrl)}" target="_blank" rel="noopener noreferrer">${esc(t('openNinja'))}</a>
         </div>
       </div>
@@ -401,6 +403,14 @@
       tooltip.id = 'p2a-global-tooltip';
       tooltip.className = 'p2a-tooltip';
       document.body.appendChild(tooltip);
+    }
+    tooltip.style.display = 'none';
+
+    const skillsListEl = container.querySelector('.p2a-skills');
+    if (skillsListEl) {
+      skillsListEl.addEventListener('scroll', () => {
+        tooltip.style.display = 'none';
+      }, { passive: true });
     }
 
     container.querySelectorAll('.p2a-set-btn').forEach((btn) => {
@@ -437,6 +447,12 @@
         targetParent.appendChild(tooltip);
       }
       tooltip.innerHTML = buildTooltipHtml(item);
+      tooltip.querySelectorAll('img').forEach((img) => {
+        img.addEventListener('error', () => {
+          if (img.dataset.iconUrl) brokenIcons.add(img.dataset.iconUrl);
+          img.remove();
+        }, { once: true });
+      });
       tooltip.style.display = 'block';
 
       const rect = targetEl.getBoundingClientRect();
@@ -466,7 +482,60 @@
       el.addEventListener('mouseenter', () => showTooltip(item, el));
       el.addEventListener('mouseleave', hideTooltip);
     });
+
+    bindActionTooltips(container);
   }
 
-  root.PoE2Renderer = { renderCharacter };
+  function getOrCreateTooltip() {
+    let tooltip = document.getElementById('p2a-global-tooltip');
+    if (!tooltip) {
+      tooltip = document.createElement('div');
+      tooltip.id = 'p2a-global-tooltip';
+      tooltip.className = 'p2a-tooltip';
+      document.body.appendChild(tooltip);
+    }
+    return tooltip;
+  }
+
+  function showActionTooltip(text, targetEl) {
+    if (!text) return;
+    const tooltip = getOrCreateTooltip();
+    const targetParent = document.fullscreenElement || document.body;
+    if (targetParent && tooltip.parentElement !== targetParent) {
+      targetParent.appendChild(tooltip);
+    }
+    const [mainLine, subLine] = String(text).split('\n');
+    const formattedSub = subLine
+      ? esc(subLine).replace(/^(Newer available:\s*)(.+)$/, '$1<b>$2</b>')
+      : '';
+    tooltip.innerHTML = `
+      <div class="p2a-tip p2a-tip--action">
+        <div>${esc(mainLine)}</div>
+        ${formattedSub ? `<div class="p2a-tip-sub">${formattedSub}</div>` : ''}
+      </div>
+    `;
+    tooltip.style.display = 'block';
+
+    const rect = targetEl.getBoundingClientRect();
+    const ttRect = tooltip.getBoundingClientRect();
+
+    let left = rect.left + rect.width / 2 - ttRect.width / 2;
+    left = Math.min(window.innerWidth - ttRect.width - 12, Math.max(12, left));
+    let top = rect.top - ttRect.height - 6;
+    if (top < 12) top = rect.bottom + 6;
+
+    tooltip.style.left = `${Math.round(left)}px`;
+    tooltip.style.top = `${Math.round(top)}px`;
+  }
+
+  function bindActionTooltips(container) {
+    const tooltip = getOrCreateTooltip();
+    container.querySelectorAll('[data-tip]').forEach((el) => {
+      el.addEventListener('mouseenter', () => showActionTooltip(el.dataset.tip, el));
+      el.addEventListener('mouseleave', () => { tooltip.style.display = 'none'; });
+      el.addEventListener('click', () => { tooltip.style.display = 'none'; });
+    });
+  }
+
+  root.PoE2Renderer = { renderCharacter, bindActionTooltips };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

@@ -3,7 +3,7 @@
 
   const ROOT_ID = 'p2a-twitch-root';
   const BINDINGS_KEY = window.PoE2NinjaApi.KEYS.BINDINGS;
-  const AUTO_REFRESH_TTL_MS = 60 * 60 * 1000;      // 1 hour for background check of newer characters
+  const AUTO_REFRESH_TTL_MS = 2 * 60 * 60 * 1000;  // 2 hours for background check of newer characters
   const PINNED_TTL_MS = 8 * 60 * 60 * 1000;        // 8 hours for manually pinned character
   const TARGET_CATEGORY_SLUG = 'path-of-exile-2';
   const RESERVED_PATHS = new Set([
@@ -27,6 +27,14 @@
 
   function tr(key) {
     return window.PoE2I18n ? window.PoE2I18n.t(key) : key;
+  }
+
+  function esc(val) {
+    return String(val ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
   }
 
   function getChannelFromUrl(pathname) {
@@ -260,72 +268,77 @@
     state.host.dataset.loaded = 'form';
 
     const charList = Array.isArray(currentBinding?.characters) ? currentBinding.characters : [];
+    const prefillUrl = currentBinding?.manual && currentBinding?.sourceUrl ? currentBinding.sourceUrl : '';
 
-    const selectSection = charList.length > 1
-      ? `
-        <div style="margin-bottom: 10px;">
-          <div style="font-size: 11px; opacity: 0.75; margin-bottom: 4px;">${tr('foundChars')}</div>
-          <select class="p2a-input" id="p2a-char-picker" style="cursor: pointer;">
-            ${charList.map((c, idx) => {
-              const val = `${c.account}::${c.name}`;
-              const isCur = currentBinding &&
-                String(c.account).toLowerCase() === String(currentBinding.account).toLowerCase() &&
-                String(c.name).toLowerCase() === String(currentBinding.name).toLowerCase();
-              const meta = [c.level ? `Lv ${c.level}` : '', c.seen || c.leagueLabel || ''].filter(Boolean).join(' - ');
-              const freshTag = idx === 0 && !isCur ? ' ★' : '';
-              return `<option value="${val}" ${isCur ? 'selected' : ''}>${c.name}${meta ? ` (${meta})` : ''}${freshTag}</option>`;
-            }).join('')}
-          </select>
-        </div>
-      `
-      : '';
+    const charsHtml = charList.length
+      ? charList.map((c, idx) => {
+          const isCur = currentBinding &&
+            String(c.account).toLowerCase() === String(currentBinding.account).toLowerCase() &&
+            String(c.name).toLowerCase() === String(currentBinding.name).toLowerCase();
+          const isLatest = idx === 0;
+          const badges = [
+            c.level ? `<span class="p2a-chip p2a-chip--lvl">Lv ${esc(c.level)}</span>` : '',
+            c.seen ? `<span class="p2a-chip">${esc(c.seen)}</span>` : '',
+            c.leagueLabel ? `<span class="p2a-chip">${esc(c.leagueLabel)}</span>` : '',
+            isLatest ? `<span class="p2a-chip p2a-chip--latest">${tr('charLatest')}</span>` : ''
+          ].filter(Boolean).join('');
+
+          return `
+            <button type="button" class="p2a-char-item ${isCur ? 'is-active' : ''}" data-acc="${esc(c.account)}" data-name="${esc(c.name)}">
+              <div class="p2a-char-item-top">
+                <span class="p2a-char-item-name">${esc(c.name)}</span>
+                ${isCur ? `<span class="p2a-char-item-active">${tr('charActive')}</span>` : ''}
+              </div>
+              ${badges ? `<div class="p2a-char-item-meta">${badges}</div>` : ''}
+            </button>
+          `;
+        }).join('')
+      : `<div class="p2a-char-empty">${tr('notFoundAuto')}</div>`;
 
     state.host.innerHTML = `
       <div class="p2a-card p2a-bind-box">
-        <div class="p2a-bind-title" style="margin-bottom:8px;">${tr('charFor')} <b>${login}</b></div>
-        ${selectSection}
-        <p class="p2a-bind-desc">${tr('pasteLink')}</p>
-        <input type="text" class="p2a-input" id="p2a-url-input" placeholder="https://poe.ninja/poe2/builds/...">
-        ${errorText ? `<div class="p2a-error">${errorText}</div>` : ''}
-        <div class="p2a-bind-actions">
-          <button type="button" class="p2a-btn p2a-btn--primary" id="p2a-save-btn">${tr('loadBtn')}</button>
-          <button type="button" class="p2a-btn" id="p2a-auto-btn">${tr('autoBtn')}</button>
-          ${currentBinding ? `<button type="button" class="p2a-btn" id="p2a-cancel-btn">${tr('backBtn')}</button>` : ''}
+        <div class="p2a-bind-head">
+          <div class="p2a-bind-title">${tr('charFor')} <b>${esc(login)}</b></div>
+          ${currentBinding ? `<button type="button" class="p2a-btn p2a-btn--sm" id="p2a-cancel-btn" data-tip="${esc(tr('backBtnTip'))}">← ${tr('backBtn')}</button>` : ''}
+        </div>
+
+        <div class="p2a-bind-section">
+          <div class="p2a-section-label">${tr('pasteLink')}</div>
+          <div class="p2a-url-row">
+            <input type="text" class="p2a-input" id="p2a-url-input" value="${esc(prefillUrl)}" placeholder="https://poe.ninja/poe2/builds/...">
+            <button type="button" class="p2a-btn p2a-btn--icon" id="p2a-paste-btn" data-tip="${esc(tr('pasteBtnTip'))}">📋</button>
+          </div>
+          ${errorText ? `<div class="p2a-error">${esc(errorText)}</div>` : ''}
+          <button type="button" class="p2a-btn p2a-btn--primary p2a-btn--full" id="p2a-save-btn">${tr('loadBtn')}</button>
+        </div>
+
+        <div class="p2a-bind-divider"></div>
+
+        <div class="p2a-bind-section p2a-bind-section--grow">
+          <div class="p2a-section-head">
+            <span class="p2a-section-label">${tr('foundChars')} ${charList.length ? `(${charList.length})` : ''}</span>
+            <button type="button" class="p2a-btn p2a-btn--sm" id="p2a-auto-btn" data-tip="${tr('autoBtnTip')}">↻ ${tr('autoBtn')}</button>
+          </div>
+          <div class="p2a-char-list" id="p2a-char-list">
+            ${charsHtml}
+          </div>
         </div>
       </div>
     `;
 
-    const picker = state.host.querySelector('#p2a-char-picker');
-    if (picker) {
-      picker.addEventListener('change', async () => {
-        const [acc, nm] = picker.value.split('::');
-        const picked = charList.find((c) => c.account === acc && c.name === nm);
-        if (picked) {
-          const isLatest = charList[0] &&
-            String(picked.account).toLowerCase() === String(charList[0].account).toLowerCase() &&
-            String(picked.name).toLowerCase() === String(charList[0].name).toLowerCase();
-
-          await saveBinding(login, {
-            ...currentBinding,
-            account: picked.account,
-            name: picked.name,
-            league: picked.league,
-            sourceUrl: picked.sourceUrl,
-            pinned: !isLatest,
-            pinnedAt: isLatest ? 0 : Date.now()
-          });
-          loadChannelBuild(login, true);
-        }
-      });
+    if (window.PoE2Renderer?.bindActionTooltips) {
+      window.PoE2Renderer.bindActionTooltips(state.host);
     }
 
     const input = state.host.querySelector('#p2a-url-input');
-    state.host.querySelector('#p2a-save-btn').addEventListener('click', async () => {
+
+    const saveUrl = async () => {
       try {
         const parsed = window.PoE2Parser.parseCharacterUrl(input.value);
         await saveBinding(login, {
           ...parsed,
           characters: charList,
+          manual: true,
           pinned: true,
           pinnedAt: Date.now(),
           discoveredAt: Date.now()
@@ -334,6 +347,50 @@
       } catch (err) {
         renderBindForm(login, err.message, currentBinding);
       }
+    };
+
+    state.host.querySelector('#p2a-save-btn').addEventListener('click', saveUrl);
+
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') saveUrl();
+    });
+
+    state.host.querySelector('#p2a-paste-btn').addEventListener('click', async () => {
+      try {
+        const text = await navigator.clipboard.readText();
+        if (text) {
+          input.value = text.trim();
+          input.focus();
+        }
+      } catch (_err) {
+        input.focus();
+      }
+    });
+
+    state.host.querySelectorAll('.p2a-char-item').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const acc = btn.dataset.acc;
+        const nm = btn.dataset.name;
+        const picked = charList.find((c) => c.account === acc && c.name === nm);
+        if (!picked) return;
+
+        const isLatest = charList[0] &&
+          String(picked.account).toLowerCase() === String(charList[0].account).toLowerCase() &&
+          String(picked.name).toLowerCase() === String(charList[0].name).toLowerCase();
+
+        await saveBinding(login, {
+          ...currentBinding,
+          account: picked.account,
+          name: picked.name,
+          league: picked.league,
+          sourceUrl: picked.sourceUrl,
+          manual: false,
+          pinned: !isLatest,
+          pinnedAt: isLatest ? 0 : Date.now(),
+          discoveredAt: currentBinding?.discoveredAt || Date.now()
+        });
+        loadChannelBuild(login, true);
+      });
     });
 
     state.host.querySelector('#p2a-auto-btn').addEventListener('click', async () => {
@@ -363,8 +420,7 @@
       let binding = await getBinding(login);
       const now = Date.now();
 
-      
-      if (binding?.pinned) {
+      if (binding?.pinned && !binding.manual) {
         const pinnedAnchor = binding.pinnedAt || binding.discoveredAt || 0;
         if (now - pinnedAnchor > PINNED_TTL_MS) {
           binding = { ...binding, pinned: false, pinnedAt: 0 };
@@ -372,7 +428,7 @@
         }
       }
 
-      const isStaleAuto = binding && !binding.pinned && (force || now - (binding.discoveredAt || 0) > AUTO_REFRESH_TTL_MS);
+      const isStaleAuto = binding && !binding.pinned && !binding.manual && (now - (binding.discoveredAt || 0) > AUTO_REFRESH_TTL_MS);
 
       if (!binding || isStaleAuto) {
         const discovered = await sendMessage({ type: 'P2A_DISCOVER_STREAMER', twitchLogin: login });
@@ -384,8 +440,7 @@
           binding = { ...binding, discoveredAt: now - AUTO_REFRESH_TTL_MS + 15 * 60 * 1000 };
           await saveBinding(login, binding);
         }
-      } else if (binding?.pinned && !force && now - (binding.discoveredAt || 0) > AUTO_REFRESH_TTL_MS) {
-        
+      } else if (binding?.pinned && !binding.manual && !force && now - (binding.discoveredAt || 0) > AUTO_REFRESH_TTL_MS) {
         sendMessage({ type: 'P2A_DISCOVER_STREAMER', twitchLogin: login }).then(async (discovered) => {
           if (!discovered?.ok || !discovered.binding?.characters?.length) return;
           const latestBinding = await getBinding(login);
@@ -401,7 +456,7 @@
             const editBtn = state.host.querySelector('#p2a-edit-btn');
             if (editBtn && fresher && !editBtn.classList.contains('has-update')) {
               editBtn.classList.add('has-update');
-              editBtn.title = `${tr('changeChar')} • Newer available: ${fresher.name}${fresher.level ? ` (Lv ${fresher.level})` : ''}`;
+              editBtn.dataset.tip = `${tr('changeChar')}\nNewer available: ${fresher.name}${fresher.level ? ` (Lv ${fresher.level})` : ''}`;
               editBtn.insertAdjacentHTML('beforeend', '<span class="p2a-update-dot"></span>');
             }
           }
@@ -432,6 +487,25 @@
         ...binding,
         anointMap: res.anointMap || {}
       });
+
+      if (Array.isArray(binding.characters) && character.level != null) {
+        let changed = false;
+        const nextChars = binding.characters.map((c) => {
+          const sameChar =
+            String(c.account).toLowerCase() === String(character.account).toLowerCase() &&
+            String(c.name).toLowerCase() === String(character.name).toLowerCase();
+          if (sameChar && String(c.level) !== String(character.level)) {
+            changed = true;
+            return { ...c, level: String(character.level) };
+          }
+          return c;
+        });
+        if (changed) {
+          binding = { ...binding, characters: nextChars };
+          await saveBinding(login, binding);
+        }
+      }
+
       state.host.dataset.loaded = 'ready';
 
       const fresherChar = binding.pinned ? getFresherCharacter(binding) : null;

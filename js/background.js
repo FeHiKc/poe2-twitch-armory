@@ -307,7 +307,7 @@
   async function loadCharacter({ account, name, league, force }) {
     const [state, anointMap] = await Promise.all([
       getIndexState(force),
-      getAnointMap(false).catch(() => ({}))
+      getAnointMap(force).catch(() => ({}))
     ]);
 
     const oKey = Api.overviewCacheKey(account, name);
@@ -463,7 +463,9 @@
               return parsedList.map(({ _idx, ...rest }) => rest);
             }
           }
-        } catch (_) {}
+        } catch (err) {
+          if (/No tab with id/i.test(String(err?.message || err))) break;
+        }
       }
     } catch (_) {
     } finally {
